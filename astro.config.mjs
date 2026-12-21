@@ -1,9 +1,7 @@
 import { defineConfig } from 'astro/config';
 
-// GitHub Pages: cuando exista el repo, descomentar y ajustar:
-//   site: 'https://<usuario>.github.io',
-//   base: '/IbaQue',
+// Despliegue en GitHub Pages bajo el dominio propio ibaque.org
+// (el CNAME de public/ fija el dominio; la raíz del sitio es la raíz del dominio).
 export default defineConfig({
-  site: 'https://kutzmanich.github.io',
-  base: '/IbaQue',
+  site: 'https://ibaque.org',
 });
