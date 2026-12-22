@@ -110,7 +110,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }, { once: true });
     listo();
   } else {
-    video.play().catch(()=>{ /* autoplay bloqueado: esperar interacción */ });
+    // la landing carga CON SONIDO: se intenta arrancar sin muted.
+    // Si el navegador lo bloquea (política de autoplay), cae a muted
+    // y el sonido se activa en el primer gesto (arriba).
+    video.muted = false;
+    pintarSonido();
+    video.play().then(()=>{
+      pintarSonido();                    // sonido activo desde el primer frame
+    }).catch(()=>{
+      video.muted = true;
+      pintarSonido();
+      video.play().catch(()=>{ /* esperar interacción */ });
+    });
   }
 </script>
 
