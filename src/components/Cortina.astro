@@ -1,0 +1,99 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<!-- ============ CORTINA ============ -->
+<div class="cortina" id="cortina">
+  <div class="escena">
+    <div class="video-marco">
+      <video
+        id="ibaQueVideo"
+        class="cortina-video"
+        src={`${base}/video/ibaQue.mp4`}
+        muted playsinline preload="auto"
+        aria-label="IbaQué: el músico toma el sousafón y la palabra se vuelve IbaQué?"
+      ></video>
+      <p class="tagline"><span style="--d:.10s">Una</span> <span style="--d:.24s">pregunta</span> <span style="--d:.38s">que</span> <span style="--d:.52s">«te</span> <span style="--d:.66s">toca»...</span></p>
+    </div>
+
+    <div class="acciones">
+      <button class="entrar" id="entrar">Entrar</button>
+      <button class="repetir" id="repetir">Repetir ↺</button>
+    </div>
+  </div>
+
+  <button class="sonido" id="sonido" aria-label="Activar sonido">🔇</button>
+  <button class="saltar" id="saltar">Saltar ›</button>
+</div>
+
+<script>
+  const cortina = document.getElementById('cortina')!;
+  const video = document.getElementById('ibaQueVideo') as HTMLVideoElement;
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function listo(){ cortina.classList.add('listo'); }
+  function noListo(){ cortina.classList.remove('listo'); }
+
+  // --- sonido: el autoplay exige muted; se desmutea en el primer gesto ---
+  const sonidoBtn = document.getElementById('sonido')!;
+  let silencioManual = false;
+  function pintarSonido(){
+    sonidoBtn.textContent = video.muted ? '🔇' : '🔊';
+    sonidoBtn.setAttribute('aria-label', video.muted ? 'Activar sonido' : 'Silenciar sonido');
+  }
+  // cualquier clic/tap fuera del botón → suena
+  window.addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    if (t instanceof Element && t.closest('#sonido')) return;
+    if (!silencioManual && video.muted){ video.muted = false; pintarSonido(); }
+  });
+  sonidoBtn.addEventListener('click', () => {
+    silencioManual = !video.muted;          // si lo silencio a mano, no me lo reactive
+    video.muted = !video.muted;
+    pintarSonido();
+  });
+  pintarSonido();
+
+  // el video libera el contenido al terminar
+  video.addEventListener('ended', listo);
+
+  function saltarTodo(){
+    video.pause();
+    video.currentTime = video.duration || 0;   // último fotograma: "IbaQué?"
+    listo();
+  }
+  function repetir(){
+    noListo();
+    video.currentTime = 0;
+    video.play().catch(()=>{});
+  }
+
+  document.getElementById('saltar')!.addEventListener('click', saltarTodo);
+  document.getElementById('repetir')!.addEventListener('click', repetir);
+  document.getElementById('entrar')!.addEventListener('click', ()=>{
+    cortina.classList.add('abierta');
+    video.pause();
+    document.body.style.overflow = 'auto';
+  });
+
+  if (reducido){
+    // sin reproducción: estado final estático
+    video.addEventListener('loadedmetadata', ()=>{
+      video.currentTime = video.duration || 0;
+    }, { once: true });
+    listo();
+  } else {
+    // la landing carga CON SONIDO: se intenta arrancar sin muted.
+    // Si el navegador lo bloquea (política de autoplay), cae a muted
+    // y el sonido se activa en el primer gesto (arriba).
+    video.muted = false;
+    pintarSonido();
+    video.play().then(()=>{
+      pintarSonido();                    // sonido activo desde el primer frame
+    }).catch(()=>{
+      video.muted = true;
+      pintarSonido();
+      video.play().catch(()=>{ /* esperar interacción */ });
+    });
+  }
+</script>
