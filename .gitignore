@@ -23,3 +23,6 @@ pnpm-debug.log*
 # editor
 .vscode/
 .idea/
+
+# skills locales de agentes (herramientas de terceros, no son codigo del sitio)
+.agents/
