@@ -1,0 +1,4 @@
+# .agents/: skills de agentes de terceros (higgsfield, sculta).
+# No son codigo del sitio: Linguist las excluye de las estadisticas de lenguaje
+# para que GitHub muestre el repositorio como Astro y no como Python/Shell.
+.agents/** linguist-vendored
